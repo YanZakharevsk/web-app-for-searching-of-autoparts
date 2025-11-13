@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Изменить объявление | AutoParts</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .form-section {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #28a745;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+        }
+        .image-preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .image-preview {
+            width: 150px;
+            height: 150px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .add-image-btn {
+            width: 150px;
+            height: 150px;
+            border: 2px dashed #28a745;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #28a745;
+            transition: all 0.3s;
+        }
+        .add-image-btn:hover {
+            background-color: #f8f9fa;
+        }
+        .remove-image-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(220, 53, 69, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+            border-radius: 0.25rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .alert-heading {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body layout:fragment="body">
+<div class="container my-5">
+
+    <h1 class="mb-4">Изменить объявление</h1>
+
+    <form th:action="@{/listings/{listingId}/edit(listingId=${listingId})}"
+          th:object="${dto}"
+          method="post"
+          enctype="multipart/form-data">
+
+        <input type="hidden" name="listingId" th:value="${listingId}">
+
+
+
+        <!-- Секция информации о запчасти -->
+        <div class="form-section">
+            <h2 class="section-title">Информация о запчасти</h2>
+
+            <div class="mb-3">
+                <label for="partName" class="form-label">Название запчасти</label>
+                <input type="text"
+                       class="form-control"
+                       id="partName"
+                       th:field="*{partName}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label for="brand" class="form-label">Бренд</label>
+                <select class="form-select"
+                        id="brand"
+                        th:field="*{brandId}"
+                        required>
+                    <option value="">Выберите бренд</option>
+                    <option th:each="brand : ${brands}"
+                            th:value="${brand.id}"
+                            th:text="${brand.name}"
+                            th:selected="${brand.id == dto.brandId}"></option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="category" class="form-label">Категория</label>
+                <select class="form-select"
+                        id="category"
+                        th:field="*{category}"
+                        required>
+                    <option value="">Выберите категорию</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat}"
+                            th:text="${cat.getName()}"
+                            th:selected="${cat == dto.category}"></option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="vehicles" class="form-label">Подходит для автомобилей</label>
+                <select class="form-select"
+                        id="vehicles"
+                        th:field="*{vehicleIds}"
+                        multiple
+                        required>
+                    <option th:each="vehicle : ${vehicles}"
+                            th:value="${vehicle.id}"
+                            th:text="${vehicle.make + ' ' + vehicle.model + ' (' + vehicle.engineType + ')'}"
+                            th:selected="${#lists.contains(dto.vehicleIds, vehicle.id)}"></option>
+                </select>
+                <small class="text-muted">Удерживайте Ctrl для выбора нескольких вариантов</small>
+            </div>
+        </div>
+
+        <!-- Секция информации об объявлении -->
+        <div class="form-section">
+            <h2 class="section-title">Информация об объявлении</h2>
+
+            <div class="mb-3">
+                <label for="price" class="form-label">Цена (BYN)</label>
+                <input type="number"
+                       step="0.01"
+                       class="form-control"
+                       id="price"
+                       th:field="*{price}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">Описание</label>
+                <textarea class="form-control"
+                          id="description"
+                          th:field="*{description}"
+                          rows="4"
+                          required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="location" class="form-label">Местоположение запчасти</label>
+                <input type="text"
+                       class="form-control"
+                       id="location"
+                       th:field="*{location}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Изображения запчасти</label>
+                <div class="image-preview-container" id="imagePreviewContainer">
+                    <!-- Существующие изображения -->
+                    <div th:each="url : ${dto.imageUrls}" class="image-preview">
+                        <img th:src="${url}" alt="Превью изображения">
+                        <button type="button" class="remove-image-btn" onclick="removeImage(this)">×</button>
+                    </div>
+
+                    <!-- Кнопка добавления новых -->
+                    <div class="add-image-btn" id="addImageBtn">
+                        <i class="fas fa-plus mb-2"></i>
+                        <span>Добавить фото</span>
+                    </div>
+                </div>
+                <div id="imageUrlsContainer">
+                    <input th:each="url : ${dto.imageUrls}"
+                           type="hidden"
+                           name="imageUrls"
+                           th:value="${url}">
+                </div>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">Сохранить изменения</button>
+            <a th:href="@{/listings/{id}(id=${listingId})}"
+               class="btn btn-outline-secondary">Отмена</a>
+        </div>
+
+        <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger mt-3">
+            <h5 class="alert-heading">Ошибки в форме:</h5>
+            <ul class="mb-0">
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const imageUrlsContainer = document.getElementById('imageUrlsContainer');
+
+        // Инициализация существующих изображений
+        document.querySelectorAll('.image-preview').forEach(preview => {
+            const removeBtn = preview.querySelector('.remove-image-btn');
+            removeBtn.addEventListener('click', function() {
+                preview.remove();
+                updateHiddenInputs();
+            });
+        });
+
+        // Функция для добавления нового изображения
+        function addImageByUrl() {
+            const url = prompt("Введите URL изображения:");
+
+            if (!url) return;
+
+            if (!isValidImageUrl(url)) {
+                alert('Некорректный URL изображения!');
+                return;
+            }
+
+            createImagePreview(url);
+            updateHiddenInputs();
+        }
+
+        // Валидация URL
+        function isValidImageUrl(url) {
+            return url.match(/^https?:\/\/.+(jpg|jpeg|png|webp)(\?.*)?$/i);
+        }
+
+        // Создание превью
+        function createImagePreview(url) {
+            const previewDiv = document.createElement('div');
+            previewDiv.className = 'image-preview';
+
+            const img = document.createElement('img');
+            img.src = url;
+
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-image-btn';
+            removeBtn.innerHTML = '×';
+            removeBtn.onclick = () => {
+                previewDiv.remove();
+                updateHiddenInputs();
+            };
+
+            previewDiv.appendChild(img);
+            previewDiv.appendChild(removeBtn);
+            imagePreviewContainer.insertBefore(previewDiv, imagePreviewContainer.lastElementChild);
+        }
+
+        // Обновление скрытых полей
+        function updateHiddenInputs() {
+            imageUrlsContainer.innerHTML = '';
+            document.querySelectorAll('.image-preview img').forEach(img => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'imageUrls';
+                input.value = img.src;
+                imageUrlsContainer.appendChild(input);
+            });
+        }
+
+        // Обработчик добавления изображений
+        document.getElementById('addImageBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            addImageByUrl();
+        });
+    });
+</script>
+</body>
+</html>

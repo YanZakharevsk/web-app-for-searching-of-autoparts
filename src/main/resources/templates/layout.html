@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoPartsSearch</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #1abc9c;
+      --dark-color: #343a40;
+      --light-color: #f8f9fa;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background-color: var(--light-color);
+    }
+
+    /* Improved Header */
+    .navbar {
+      background-color: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Усиленная тень */
+      padding: 15px 0;
+      font-size: 20px;
+      white-space: nowrap;
+      font-weight: 700; /* Жирный шрифт */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1); /* Тень для текста */
+    }
+
+    .navbar-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--primary-color) !important;
+    }
+
+    .navbar-brand img {
+      height: 45px;
+      margin-right: 12px;
+    }
+
+    .nav-link {
+      font-size: inherit;
+      white-space: nowrap;
+      font-weight: inherit; /* Наследует жирность */
+      text-shadow: inherit; /* Наследует тень текста */
+      transition: all 0.3s ease; /* Плавные переходы */
+    }
+
+    .nav-link:hover {
+      color: var(--secondary-color) !important;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3); /* Усиленная тень при наведении */
+    }
+
+    .search-form {
+      width: 500px;
+      margin-left: 20px;
+    }
+
+    .search-input {
+      border-radius: 20px;
+      padding: 10px 20px;
+    }
+
+
+    .user-icon {
+      font-size: 1.5rem;
+      color: var(--primary-color);
+      transition: all 0.3s;
+    }
+
+    .user-icon:hover {
+      color: var(--secondary-color);
+      transform: scale(1.1);
+    }
+
+    .dropdown-menu {
+      left:0;
+      right: auto !important;
+
+    }
+
+    /* Modern Footer */
+    footer {
+      background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8));
+      background-size: cover;
+      background-position: center;
+      color: white;
+      padding: 60px 0 30px;
+      margin-top: auto;
+    }
+
+    .footer-content {
+      position: relative;
+    }
+
+    .footer-logo {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+
+    .footer h4 {
+      color: var(--secondary-color);
+      font-weight: 600;
+      margin-bottom: 25px;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .footer h4::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 50px;
+      height: 2px;
+      background-color: var(--secondary-color);
+    }
+
+    .footer-links li {
+      margin-bottom: 12px;
+    }
+
+    .footer-links a {
+      color: #ddd;
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--secondary-color);
+      padding-left: 5px;
+    }
+
+    .social-icons a {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+      text-align: center;
+      line-height: 40px;
+      margin-right: 10px;
+      color: white;
+      transition: all 0.3s;
+    }
+
+    .social-icons a:hover {
+      background: var(--secondary-color);
+      transform: translateY(-5px);
+    }
+
+    .parts-counter {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.1);
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+
+    .parts-icon {
+      font-size: 2rem;
+      margin-right: 15px;
+      color: var(--secondary-color);
+    }
+
+    .counter-number {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .counter-text {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .copyright {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 20px;
+      margin-top: 40px;
+      text-align: center;
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+
+<body>
+<!-- Modern Header -->
+<nav class="navbar navbar-expand-lg navbar-light sticky-top">
+  <div class="container">
+    <a class="navbar-brand" th:href="@{/}">
+      <img th:src="@{/image/logo.jpg}" alt="Logo">
+      AutoPartsSearch.by
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/catalog}">Главная</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyAuthority('CLIENT','SELLER')">
+          <a class="nav-link" th:href="@{/profile}">Заметки</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAuthority('SELLER')">
+          <a class="nav-link" th:href="@{/listings/add}">Добавить объявление</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAuthority('ADMIN')">
+          <a class="nav-link" th:href="@{/vehicle_brand}">Авто и бренды</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAuthority('ADMIN')">
+          <a class="nav-link" th:href="@{/users}">Пользователи</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/about_us}">О проекте</a>
+        </li>
+      </ul>
+
+      <form class="d-flex search-form" method="get" action="/catalog/search">
+        <input class="form-control search-input" type="search" name="query" placeholder="Поиск запчастей...">
+        <button class="btn btn-success ms-2" type="submit">Найти</button>
+      </form>
+
+      <ul class="navbar-nav ms-3">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            <i class="fas fa-user-circle user-icon"></i>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{/profile}">Мой профиль</a></li>
+            <li><a class="dropdown-item" th:href="@{/register}" sec:authorize="hasAuthority('USER') ||!isAuthenticated()">Регистрация</a></li>
+            <li><a class="dropdown-item" th:href="@{/login}">Авторизация</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" th:href="@{/logout}">Выход</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main layout:fragment="body" class="flex-grow-1">
+  <!-- Your content here -->
+</main>
+
+<!-- Modern Footer -->
+<footer>
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-4 mb-4">
+        <span class="footer-logo">AutoPartsSearch.by</span>
+        <p>Лучший сервис по поиску автозапчастей в Беларуси. Мы работаем для вашего удобства!</p>
+
+        <div class="parts-counter">
+          <div class="parts-icon">
+            <i class="fas fa-car-parts"></i>
+          </div>
+          <div>
+            <div class="counter-number">10,000+</div>
+            <div class="counter-text">запчастей в каталоге</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-2 col-md-4 mb-4">
+        <h4>Запчасти</h4>
+        <ul class="list-unstyled footer-links">
+          <li><a th:href="@{/catalog}">Поиск запчастей</a></li>
+          <li><a th:href="@{/catalog}">Каталог</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-2 col-md-4 mb-4">
+        <h4>Информация</h4>
+        <ul class="list-unstyled footer-links">
+          <li><a th:href="@{/about_us}">О проекте</a></li>
+
+        </ul>
+      </div>
+
+      <div class="col-lg-2 col-md-4 mb-4">
+        <h4>Поддержка</h4>
+        <ul class="list-unstyled footer-links">
+          <li><a href="tel:+375447039635">+375 44 703-96-35</a></li>
+          <li><a href="tel:+375292902929">+375 29 290-29-29</a></li>
+          <li><a href="mailto:info@autoparts.by">info@autoparts.by</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-2 col-md-4 mb-4">
+        <h4>Мы в соцсетях</h4>
+        <div class="social-icons">
+          <a href="https://t.me/fanathoksa"><i class="fab fa-telegram"></i></a>
+          <a href="http://www.youtube.com/@zelenfishby1311"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.instagram.com/zelenfish.by/"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-vk"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="copyright">
+      &copy; 2024 AutoPartsSearch.by. Все права защищены.
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

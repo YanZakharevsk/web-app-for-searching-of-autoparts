@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <meta charset="UTF-8">
+  <title>Ошибка</title>
+</head>
+<body layout:fragment="body">
+<div class="container my-5">
+  <div class="alert alert-danger" role="alert">
+    <h4 class="alert-heading">Ошибка!</h4>
+    <p th:text="${errorMessage}">Сообщение об ошибке</p>
+    <hr>
+    <p class="mb-0">
+      <a th:href="@{/}" class="alert-link">Вернуться на главную</a>
+    </p>
+  </div>
+</div>
+</body>
+</html>

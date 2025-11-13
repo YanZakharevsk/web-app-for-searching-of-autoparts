@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление автомобилями и брендами</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f4f7fb;
+            font-family: 'Arial', sans-serif;
+        }
+        .container {
+            margin-top: 30px;
+        }
+        .card {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .card-header {
+            background-color: #28a745; /* Зеленый цвет */
+            color: #fff;
+            font-size: 1.25rem;
+            padding: 12px 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .btn-custom {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-custom:hover {
+            background-color: #218838;
+        }
+        .btn-danger-custom {
+            background-color: #dc3545;
+        }
+        .btn-danger-custom:hover {
+            background-color: #c82333;
+        }
+        .alert {
+            margin-top: 15px;
+            font-size: 18px;
+            text-align: center;
+        }
+        .vin-input {
+            text-transform: uppercase;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+
+<body layout:fragment="body">
+
+<div class="container">
+    <h1 class="text-center mb-4">Управление автомобилями и брендами</h1>
+
+    <!-- Сообщения об ошибках/успехе -->
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+        <p th:text="${errorMessage}"></p>
+    </div>
+    <div th:if="${successMessage}" class="alert alert-success" role="alert">
+        <p th:text="${successMessage}"></p>
+    </div>
+
+    <div class="row">
+        <!-- Управление автомобилями -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Автомобили</div>
+                <div class="card-body">
+                    <!-- Форма удаления автомобиля -->
+                    <form th:action="@{/vehicle_brand/vehicles/delete}" method="post">
+                        <div class="form-group">
+                            <label for="carSelect">Выберите автомобиль для удаления</label>
+                            <select id="carSelect" name="vehicleId" class="form-control">
+                                <option th:each="car : ${vehicles}"
+                                        th:value="${car.id}"
+                                        th:text="${car.make + ' ' + car.model + ' (' + car.engineType.getDisplayName() + ')'}">
+                                </option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-danger-custom">Удалить автомобиль</button>
+                    </form>
+                    <hr>
+
+                    <!-- Форма добавления автомобиля -->
+                    <form th:action="@{/vehicle_brand/vehicle/add}" method="post" id="carForm">
+                        <div class="form-group">
+                            <label for="carBrand">Марка автомобиля</label>
+                            <input type="text" id="carBrand" name="make" class="form-control"
+                                   placeholder="Например: BMW" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="carModel">Модель автомобиля</label>
+                            <input type="text" id="carModel" name="carModel" class="form-control"
+                                   placeholder="Например: X5" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="engineType">Тип двигателя</label>
+                            <select id="engineType" name="engineType" class="form-control" required>
+                                <option value="">Выберите тип двигателя</option>
+                                <option th:each="engine : ${T(com.yanzakharevsky.courseproject.web.models.enums.EngineType).values()}"
+                                        th:value="${engine.name()}"
+                                        th:text="${engine.displayName}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="vinNumber">VIN-номер</label>
+                            <input type="text" id="vinNumber" name="vin" class="form-control vin-input"
+                                   placeholder="Введите VIN (17 символов)"
+                                   pattern="[A-HJ-NPR-Z0-9]{17}"
+                                   title="VIN должен содержать 17 символов (буквы и цифры, кроме I, O, Q)"
+                                   maxlength="17" required>
+                            <small class="form-text text-muted">
+                                VIN должен содержать 17 символов (буквы и цифры, кроме I, O, Q)
+                            </small>
+                        </div>
+
+                        <button type="submit" class="btn btn-custom">Добавить автомобиль</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Управление брендами запчастей -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Бренды запчастей</div>
+                <div class="card-body">
+                    <!-- Форма удаления бренда -->
+                    <form th:action="@{/vehicle_brand/brands/delete}" method="post">
+                        <div class="form-group">
+                            <label for="partsBrandSelect">Выберите бренд для удаления</label>
+                            <select id="partsBrandSelect" name="brandId" class="form-control">
+                                <option th:each="brand : ${brandAutoParts}"
+                                        th:value="${brand.id}"
+                                        th:text="${brand.name}">
+                                </option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-danger-custom">Удалить бренд</button>
+                    </form>
+                    <hr>
+
+                    <!-- Форма добавления бренда -->
+                    <form th:action="@{/vehicle_brand/brands/add}" method="post">
+                        <div class="form-group">
+                            <label for="newPartsBrand">Введите новый бренд запчастей</label>
+                            <input type="text" id="newPartsBrand" name="brandName" class="form-control"
+                                   placeholder="Название бренда" required>
+                            <label for="newPartsBrand">Введите ссылку на логотип бренда</label>
+                            <input type="text" id="newLogoBrand" name="logotype" class="form-control"
+                                   placeholder="URL" required>
+                        </div>
+                        <button type="submit" class="btn btn-custom">Добавить бренд</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Скрипты для валидации VIN -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const vinInput = document.getElementById('vinNumber');
+
+        // Автоматическое преобразование в верхний регистр
+        vinInput.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+
+        // Валидация запрещенных символов
+        vinInput.addEventListener('keypress', function(e) {
+            const forbiddenChars = ['I', 'O', 'Q'];
+            if (forbiddenChars.includes(String.fromCharCode(e.keyCode).toUpperCase())) {
+                e.preventDefault();
+            }
+        });
+
+        // Проверка формы перед отправкой
+        document.getElementById('carForm').addEventListener('submit', function(e) {
+            const vin = vinInput.value;
+            if (vin.length !== 17) {
+                alert('VIN-номер должен содержать ровно 17 символов');
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+</body>
+</html>

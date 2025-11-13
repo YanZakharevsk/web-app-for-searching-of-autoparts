@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Профиль пользователя</title>
+    <style>
+        /* Основные стили */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .profile-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .profile-header h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        /* Карточки форм */
+        .form-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-card {
+            flex: 1;
+            min-width: 300px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-card h4 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 1.3rem;
+        }
+
+        /* Стили для форм */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        /* Кнопки */
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.875rem;
+        }
+
+        /* Секции заметок и объявлений */
+        .section {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .section h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 1.5rem;
+        }
+
+        /* Элементы списка */
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .list-item:hover {
+            background: #e9ecef;
+        }
+
+        .list-item-content {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Сообщения */
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .form-cards {
+                flex-direction: column;
+            }
+
+            .profile-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body layout:fragment="body">
+<div layout:fragment="content" class="profile-container">
+    <div class="profile-header">
+        <h1>Профиль пользователя</h1>
+    </div>
+
+    <!-- Сообщения об ошибках/успехе -->
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+        <p th:text="${errorMessage}" class="text-center m-0"></p>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" role="alert">
+        <p th:text="${successMessage}" class="text-center m-0"></p>
+    </div>
+
+    <!-- Основные формы -->
+    <div class="form-cards">
+        <div class="form-card">
+            <h4>Изменить логин</h4>
+            <form th:action="@{/profile/update-name}" method="post">
+                <div class="form-group">
+                    <label for="currentLogin">Текущий логин</label>
+                    <input type="text" id="currentLogin" name="currentLogin" th:value="${user.login}" class="form-control" disabled>
+                </div>
+                <div class="form-group">
+                    <label for="newLogin">Новый логин</label>
+                    <input type="text" id="newLogin" name="username" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Изменить логин</button>
+            </form>
+        </div>
+
+        <div class="form-card">
+            <h4>Изменить пароль</h4>
+            <form th:action="@{/profile/update-password}" method="post">
+                <div class="form-group">
+                    <label for="currentPassword">Текущий пароль</label>
+                    <input type="password" id="currentPassword" name="currentPassword" class="form-control" th:value="${user.password}" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">Новый пароль</label>
+                    <input type="password" id="newPassword" name="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Изменить пароль</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Формы для продавца -->
+    <div sec:authorize="hasAuthority('SELLER')" class="form-cards">
+        <div class="form-card">
+            <h4>Изменить организацию</h4>
+            <form th:action="@{/profile/update-organization}" method="post">
+                <div class="form-group">
+                    <label for="organizationName">Название организации</label>
+                    <input type="text" id="organizationName" name="organizationName" th:value="${user.organizationName}" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary">Обновить</button>
+            </form>
+        </div>
+
+        <div class="form-card">
+            <h4>Изменить телефон</h4>
+            <form th:action="@{/profile/update-phone}" method="post">
+                <div class="form-group">
+                    <label for="phoneNumber">Номер телефона</label>
+                    <input type="text" id="phoneNumber" name="phoneNumber" th:value="${user.phoneNumber}" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary">Обновить</button>
+            </form>
+        </div>
+
+        <div class="form-card">
+            <h4>Изменить email</h4>
+            <form th:action="@{/profile/update-email}" method="post">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" th:value="${user.email}" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary">Обновить</button>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(user.notesListing)}" class="section">
+        <h3>Сохранённые заметки</h3>
+        <div th:each="note : ${user.notesListing}" class="list-item">
+            <a class="list-item-content"
+               th:href="@{/listings/{id}(id=${note.id})}">
+                <span th:text="${note.autoPart.name + ' - ' + note.description}"></span>
+            </a>
+            <div class="list-item-actions">
+                <form th:action="@{/profile/notes/remove/{id}(id=${note.id})}" method="post">
+                    <button type="submit" class="btn btn-danger btn-sm">×</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div sec:authorize="hasAuthority('SELLER')" th:if="${not #lists.isEmpty(user.listings)}" class="section">
+        <h3>Мои объявления</h3>
+        <div th:each="listing : ${user.listings}" class="list-item">
+            <a class="list-item-content"
+               th:href="@{/listings/{id}(id=${listing.id})}">
+                <span th:text="${listing.autoPart.name + ' (' + listing.datePosted + ')'}"></span>
+                <span th:text="${'₸' + listing.price}"
+                      style="margin-left: 10px; font-weight: bold;"></span>
+            </a>
+            <div class="list-item-actions">
+                <form th:action="@{/profile/listings/edit/{id}(id=${listing.id})}" method="get">
+                    <button type="submit" class="btn btn-primary btn-sm">Редактировать</button>
+                </form>
+                <form th:action="@{/profile/listings/delete/{id}(id=${listing.id})}" method="post">
+                    <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

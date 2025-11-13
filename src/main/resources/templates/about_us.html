@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title>AutoPartSearch.by - Информация</title>
+  <style>
+    :root {
+      --primary-color: #28a745;
+      --secondary-color: #2c3e50;
+    }
+
+    .info-page {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 20px;
+    }
+
+    .page-header {
+      text-align: center;
+      padding: 3rem 0;
+      background: linear-gradient(135deg, var(--primary-color), #1e7e34);
+      color: white;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .page-header p {
+      font-size: 1.1rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .accordion-section {
+      margin: 2rem 0;
+    }
+
+    .accordion-item {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .accordion-header {
+      padding: 1.5rem;
+      background: #f8f9fa;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .accordion-header:hover {
+      background: #f1f1f1;
+    }
+
+    .accordion-content {
+      padding: 0 1.5rem;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+
+    .accordion-item.active .accordion-content {
+      padding: 1.5rem;
+      max-height: 1000px;
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+
+    .feature-card {
+      padding: 1.5rem;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+    }
+
+    .feature-icon {
+      font-size: 2rem;
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .page-header h1 {
+        font-size: 2rem;
+      }
+
+      .accordion-header {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body layout:fragment="body">
+<div class="info-page">
+  <header class="page-header">
+    <h1>AutoPartSearch.by</h1>
+    <p>Платформа для поиска оригинальных и аналоговых автозапчастей с анализом рыночных цен</p>
+  </header>
+
+  <section class="feature-list">
+    <div class="feature-card">
+      <i class="fas fa-search feature-icon"></i>
+      <h3>Умный поиск</h3>
+      <p>Фильтрация по маркам авто, категориям запчастей и параметрам совместимости</p>
+    </div>
+
+    <div class="feature-card">
+      <i class="fas fa-chart-bar feature-icon"></i>
+      <h3>Анализ цен</h3>
+      <p>Сравнение стоимости запчастей у разных продавцов в реальном времени</p>
+    </div>
+
+    <div class="feature-card">
+      <i class="fas fa-car feature-icon"></i>
+      <h3>Совместимость</h3>
+      <p>Просмотр списка автомобилей, для которых подходит конкретная запчасть</p>
+    </div>
+
+    <div class="feature-card">
+      <i class="fas fa-car feature-icon"></i>
+      <h3>Заметки</h3>
+      <p>Возможность добавления объявления в заметки пользователя</p>
+    </div>
+  </section>
+
+  <section class="accordion-section">
+    <div class="accordion-item">
+      <div class="accordion-header">Регистрация</div>
+      <div class="accordion-content">
+        <p>Для клиентов:</p>
+        <ul>
+          <li>Просмотр объявлений доступен без регистрации</li>
+          <li>Полный доступ к поиску и фильтрам</li>
+        </ul>
+
+        <p>Для продавцов:</p>
+        <ol>
+          <li>Нажмите "Регистрация" в шапке сайта</li>
+          <li>Выберите тип аккаунта "Продавец"</li>
+          <li>Заполните данные организации</li>
+          <li>Подтвердите email и телефон</li>
+          <li>После модерации получите доступ к ЛК</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-header">Размещение объявлений</div>
+      <div class="accordion-content">
+        <p>Требования к объявлениям:</p>
+        <ul>
+          <li>Указание точного артикула запчасти</li>
+          <li>Только качественные фото</li>
+          <li>Список совместимых авто</li>
+          <li>Честное состояние детали</li>
+        </ul>
+        <p>Как разместить:</p>
+        <ol>
+          <li>Войдите на главную страницу</li>
+          <li>Нажмите "Добавить объявление"</li>
+          <li>Заполните все обязательные поля</li>
+          <li>Опубликуйте после проверки</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-header">Управление объявлениями</div>
+      <div class="accordion-content">
+        <p>В личном кабинете доступно:</p>
+        <ul>
+          <li>Просмотри размещённых объявлений</li>
+          <li>Удаление объявление</li>
+          <li>Изменение данных объявления</li>
+          <li>Администратор в случае неправильно заполненной формы объявления чможет удалить его</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-header">Правила сайта</div>
+      <div class="accordion-content">
+        <p>Основные требования:</p>
+        <ul>
+          <li>Запрещена продажа контрафакта</li>
+          <li>Точное описание состояния деталей</li>
+          <li>Своевременное обновление информации</li>
+          <li>Соблюдение авторских прав</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-header">Конфиденциальность</div>
+      <div class="accordion-content">
+        <p>Мы гарантируем:</p>
+        <ul>
+          <li>Защиту персональных данных</li>
+          <li>Безопасность платежных операций</li>
+          <li>Отсутствие спама</li>
+          <li>Прозрачность условий использования</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Аккордеон
+  document.querySelectorAll('.accordion-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const item = header.parentElement;
+      item.classList.toggle('active');
+
+      document.querySelectorAll('.accordion-item').forEach(otherItem => {
+        if(otherItem !== item) {
+          otherItem.classList.remove('active');
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>

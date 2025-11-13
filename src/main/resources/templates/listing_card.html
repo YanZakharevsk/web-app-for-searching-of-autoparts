@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity5"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+
+<head>
+  <title>[[${listing.autoPart.name}]]</title>
+  <script>
+    function toggleSimilarList() {
+      const listingDiv = document.querySelector('.similar-offers');
+      const listingId = listingDiv.dataset.listingId;
+      const list = document.getElementById('similarList');
+      const btn = document.getElementById('similarToggle');
+
+      if (list.style.display === 'none' || list.style.display === '') {
+        list.style.display = 'block';
+        btn.disabled = true;
+        btn.innerHTML = 'Загрузка...';
+
+        fetch(`/listings/${listingId}/similar`)
+                .then(response => {
+                  if (!response.ok) throw new Error('Ошибка сервера: ' + response.status);
+                  return response.text();
+                })
+                .then(html => {
+                  list.innerHTML = html;
+                  btn.innerHTML = 'Скрыть аналогичные предложения';
+                })
+                .catch(err => {
+                  list.innerHTML = `<div style="color:red;">${err.message}</div>`;
+                  btn.innerHTML = 'Показать аналогичные предложения';
+                })
+                .finally(() => {
+                  btn.disabled = false;
+                });
+      } else {
+        list.style.display = 'none';
+        btn.innerHTML = 'Показать аналогичные предложения';
+      }
+    }
+  </script>
+  <style>
+    .listing-container {
+      max-width: 1400px;
+      margin: 6rem auto 2rem;
+      padding: 2rem;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .gallery-container {
+      position: relative;
+      margin-bottom: 2rem;
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 1rem;
+    }
+
+    .main-image {
+      width: 100%;
+      max-height: 600px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .thumbnails {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+      max-height: 600px;
+      padding: 0.5rem;
+    }
+
+    .thumbnail {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      cursor: pointer;
+      border: 2px solid transparent;
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+
+    .thumbnail.active {
+      border-color: #007bff;
+    }
+
+    .action-buttons .btn {
+      min-width: 120px;
+      padding: 0.5rem 1rem;
+    }
+
+    /* Активный статус для переключателя */
+    .btn-group .btn.active {
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.1);
+    }
+
+    /* Иконки одинакового размера */
+    .action-buttons .fas {
+      width: 1.2em;
+      text-align: center;
+    }
+
+    .listing-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .original-badge {
+      background: #28a745;
+      color: white;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      display: inline-block;
+      margin: 0.5rem 0;
+    }
+
+    .analog-badge {
+      background: #fd7e14;
+      color: white;
+    }
+
+    .action-buttons .btn-sm {
+      padding: 0.35rem 1rem;
+      min-width: 120px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-success {
+      background: #28a745;
+      border-color: #28a745;
+    }
+
+    .btn-warning {
+      background: #ffc107;
+      border-color: #ffc107;
+      color: #000;
+    }
+
+    .price {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #d9534f;
+      white-space: nowrap;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 4px;
+      margin-right: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .brand-name {
+      font-weight: 500;
+      font-size: 1.1em;
+    }
+
+    .detail-card {
+      /* остальные стили */
+      min-height: 120px; /* чтобы карточки были одинаковой высоты */
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .detail-card {
+      padding: 1.5rem;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      background: #f8f9fa;
+    }
+
+    .seller-card {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-top: 2rem;
+    }
+
+    .phone-number {
+      font-family: 'Courier New', monospace;
+      letter-spacing: 1px;
+    }
+
+    .action-buttons {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 992px) {
+      .gallery-container {
+        grid-template-columns: 1fr;
+      }
+
+      .thumbnails {
+        flex-direction: row;
+        max-height: none;
+        overflow-x: auto;
+      }
+    }
+
+    .similar-offers {
+      margin-top: 2rem;
+      border-top: 2px solid #eee;
+      padding-top: 1.5rem;
+    }
+
+    .similar-toggle-btn {
+      width: 100%;
+      padding: 12px;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .similar-toggle-btn:hover {
+      background: #e9ecef;
+    }
+
+    .similar-list {
+      display: none;
+      margin-top: 1rem;
+      gap: 1rem;
+    }
+
+    .similar-card {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s;
+    }
+
+    .similar-card:hover {
+      transform: translateX(5px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .similar-card-image {
+      width: 120px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .similar-price-tag {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #d9534f;
+    }
+
+    .price-comparison-badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-left: 8px;
+    }
+
+    .best-price { background: #28a745; color: white; }
+    .same-price { background: #ffc107; color: black; }
+    .worst-price { background: #dc3545; color: white; }
+  </style>
+</head>
+
+<body layout:fragment="body">
+<div class="listing-container">
+  <div th:if="${noteSuccess}" class="alert alert-success" role="alert" th:text="${noteSuccess}"></div>
+  <div th:if="${noteError}" class="alert alert-danger" role="alert" th:text="${noteError}"></div>
+  <br>
+  <!-- Галерея изображений -->
+  <div class="gallery-section" th:if="${not #lists.isEmpty(listing.listingImages)}">
+    <div class="thumbnails-vertical" th:if="${#lists.size(listing.listingImages) > 1}">
+      <img th:each="img, iter : ${listing.listingImages}"
+           th:src="${img.imageUrl}"
+           class="thumbnail"
+           th:classappend="${iter.index == 0} ? 'active'"
+           onclick="changeMainImage(this)">
+    </div>
+    <img class="main-image"
+         th:src="${listing.listingImages[0].imageUrl}"
+         id="mainImage">
+  </div>
+
+  <!-- Заголовок и цена -->
+  <div class="listing-header">
+    <div>
+      <h1>[[${listing.autoPart.name}]]</h1>
+      <span class="original-badge"
+            th:classappend="${not listing.autoPart.original} ? 'analog-badge'"
+            th:text="${listing.autoPart.original ? 'ОРИГИНАЛ' : 'АНАЛОГ'}"></span>
+      <p class="text-muted mt-3">Артикул: [[${listing.autoPart.partNumber}]]</p>
+    </div>
+    <div class="price">[[${#numbers.formatDecimal(listing.price, 0, 'COMMA', 2, 'POINT')}]] бел.р.</div>
+  </div>
+
+  <!-- Описание -->
+  <div class="mb-4">
+    <h4>Описание</h4>
+    <p class="text-secondary" th:text="${listing.description} ?: 'Нет описания'"></p>
+  </div>
+
+  <!-- Основные детали -->
+  <div class="details-grid">
+    <div class="detail-card">
+      <h5><i class="fas fa-calendar-alt me-2"></i>Дата добавления</h5>
+      <p>[[${#temporals.format(listing.datePosted, 'dd.MM.yyyy')}]]</p>
+    </div>
+
+    <div class="detail-card">
+      <h5><i class="fas fa-map-marker-alt me-2"></i>Местоположение</h5>
+      <p>[[${listing.locationAutoPart}]]</p>
+    </div>
+
+    <div class="detail-card" th:if="${not #lists.isEmpty(listing.autoPart.vehicle)}">
+      <h5><i class="fas fa-car me-2"></i>Подходит для</h5>
+      <div th:each="vehicle : ${listing.autoPart.vehicle}">
+        <p>[[${vehicle.make}]] [[${vehicle.model}]]</p>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <h5><i class="fas fa-cog me-2"></i>Категория</h5>
+      <p>[[${listing.autoPart.category?.getName()}]]</p>
+    </div>
+
+    <div class="detail-card">
+      <h5><i class="fas fa-copyright me-2"></i>Бренд</h5>
+      <div class="d-flex align-items-center gap-3">
+        <img th:if="${listing.autoPart.brand?.logotype}"
+             th:src="${listing.autoPart.brand.logotype}"
+             class="brand-logo"
+             alt="Логотип бренда">
+        <span class="brand-name"
+              th:text="${listing.autoPart.brand?.name} ?: 'Не указан'">
+    </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Информация о продавце -->
+  <div class="seller-card">
+    <h4>Продавец</h4>
+    <div class="row mt-3">
+      <div class="col-md-6">
+        <p class="mb-2">
+          <i class="fas fa-store me-2"></i>
+          [[${listing.seller.organizationName}]]
+        </p>
+        <p class="mb-2">
+          <i class="fas fa-phone me-2"></i>
+          <span class="phone-number">+375 [[${listing.seller.phoneNumber}]]</span>
+        </p>
+      </div>
+      <div class="col-md-6">
+        <p class="mb-2">
+          <i class="fas fa-envelope me-2"></i>
+          <a th:href="'mailto:' + ${listing.seller.email}">[[${listing.seller.email}]]</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-buttons d-flex flex-wrap gap-3 align-items-center">
+    <!-- Общие кнопки -->
+    <a th:href="@{/catalog}" class="btn btn-outline-secondary">
+      <i class="fas fa-arrow-left me-2"></i> Назад
+    </a>
+
+    <!-- Админские кнопки -->
+    <div  class="d-flex gap-2 ms-auto">
+      <!-- Переключатель статуса -->
+      <form th:action="@{/listings/{id}/toggle-original(id=${listing.id})}" method="post">
+        <button sec:authorize="hasAuthority('ADMIN')" type="submit"
+                class="btn "
+                th:classappend="${listing.autoPart.original} ? 'btn-warning' : 'btn-success'"
+                th:text="${listing.autoPart.original} ? 'АНАЛОГ' : 'ОРИГИНАЛ'">
+        </button>
+      </form>
+
+      <!-- Редактирование -->
+      <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/listings/{id}/edit(id=${listing.id})}"
+         class="btn btn-primary">
+        <i class="fas fa-edit me-2"></i> Изменить
+      </a>
+
+      <!-- Удаление -->
+      <form th:action="@{/listings/{id}/delete(id=${listing.id})}"
+            method="post"
+            onsubmit="return confirm('Удалить объявление безвозвратно?')">
+        <button type="submit" sec:authorize="hasAuthority('ADMIN')" class="btn btn-danger">
+          <i class="fas fa-trash-alt me-2"></i> Удалить
+        </button>
+      </form>
+    </div>
+
+    <form method="post" id="notesForm">
+      <input type="hidden" name="_csrf" value="{{csrf_token}}"> <!-- Замените на реальный CSRF-токен -->
+      <button type="submit" class="btn btn-outline-primary" id="addToNotesBtn">
+        <i class="fas fa-bookmark me-2"></i>
+        <span id="notesBtnText">В заметки</span>
+      </button>
+    </form>
+
+</div>
+
+
+  <div class="similar-offers">
+    <button class="btn btn-primary mb-3"
+            onclick="toggleSimilarList()"
+            id="toggleBtn">
+      <i class="fas fa-percentage me-2"></i>Выгодные предложения
+    </button>
+
+    <div id="similarList" style="display: none;">
+      <div th:if="${#lists.isEmpty(similarListings)}"
+           class="alert alert-info">
+        Нет аналогичных предложений
+      </div>
+
+      <div th:each="offer : ${similarListings}"
+           class="card mb-3">
+        <div class="row g-0">
+          <div class="col-md-4">
+            <img th:if="${not #lists.isEmpty(offer.listingImages)}"
+                 th:src="${offer.listingImages[0].imageUrl}"
+                 class="img-fluid rounded-start">
+          </div>
+          <div class="col-md-8">
+            <div class="card-body">
+              <a th:href="@{/listings/{id}(id=${offer.id})}" class="text-decoration-none">
+              <h5 th:text="${offer.autoPart.name}"></h5>
+                </a>
+              <div class="d-flex justify-content-between">
+                                <span class="badge bg-primary"
+                                      th:text="${offer.autoPart.original ? 'ОРИГИНАЛ' : 'АНАЛОГ'}">
+                                </span>
+                <span class="h5 text-danger">
+                                    [[${#numbers.formatDecimal(offer.price, 0, 'COMMA', 2, 'POINT')}]] бел.р.
+                                </span>
+              </div>
+              <div class="mt-2">
+                                <span class="badge"
+                                      th:class="${offer.priceLabel == 'Дешевле' ? 'bg-success' :
+                                                offer.priceLabel == 'Дороже' ? 'bg-danger' : 'bg-warning'}"
+                                      th:text="${offer.priceLabel}">
+                                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleSimilarList() {
+    const list = document.getElementById('similarList');
+    const btn = document.getElementById('toggleBtn');
+
+    if (list.style.display === 'none') {
+      list.style.display = 'block';
+      btn.innerHTML = '<i class="fas fa-times me-2"></i>Скрыть список';
+    } else {
+      list.style.display = 'none';
+      btn.innerHTML = '<i class="fas fa-percentage me-2"></i>Выгодные предложения';
+    }
+  }
+</script>
+
+
+</div>
+
+<script>
+  // Переключение изображений
+  function changeMainImage(thumbnail) {
+    document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+    thumbnail.classList.add('active');
+    document.getElementById('mainImage').src = thumbnail.src;
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const path = window.location.pathname.split('/');
+    const listingId = path[path.length - 1];
+    const form = document.getElementById('notesForm');
+    form.action = `/listings/${listingId}/notes`;
+  });
+
+  // Уведомления из flash-атрибутов
+  window.onload = function() {
+    const noteSuccess = "[[${noteSuccess}]]";
+    const noteError = "[[${noteError}]]";
+
+    if (noteSuccess) showNotification(noteSuccess, 'success');
+    if (noteError) showNotification(noteError, 'error');
+  };
+</script>
+</body>
+</html>
